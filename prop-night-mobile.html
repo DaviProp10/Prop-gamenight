@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hide & Shift: Nova Horda</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial Black', Gadget, sans-serif;
+        }
+
+        body {
+            background: #0f0f1a;
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 1rem;
+        }
+
+        /* Cabeçalho */
+        .header {
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .header h1 {
+            color: #00d8ff;
+            text-shadow: 0 0 15px #00d8ff;
+            font-size: 2.2rem;
+        }
+
+        .header p {
+            color: #dcdcdc;
+            font-size: 1rem;
+            margin-top: 0.5rem;
+        }
+
+        /* Mapa: Fábrica Abandonada */
+        .map-section {
+            width: 100%;
+            max-width: 500px;
+            background: #1a1a2e;
+            border-radius: 15px;
+            padding: 1.2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 0 20px rgba(0, 216, 255, 0.3);
+        }
+
+        .section-title {
+            color: #00d8ff;
+            margin-bottom: 1rem;
+            font-size: 1.4rem;
+            border-bottom: 2px solid #00d8ff;
+            padding-bottom: 0.5rem;
+        }
+
+        .map-img {
+            width: 100%;
+            height: 220px;
+            background: url('https://images.unsplash.com/photo-1533105079780-92b9be482077?ixlib=rb-4.0.3&auto=format&fit=crop&w=450&q=80') center/cover no-repeat;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            position: relative;
+        }
+
+        .map-markers {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .marker {
+            position: absolute;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            cursor: pointer;
+        }
+
+        .generator {
+            background: #32ff7e;
+            box-shadow: 0 0 10px #32ff7e;
+        }
+
+        .exit {
+            background: #ff4d4d;
+            box-shadow: 0 0 10px #ff4d4d;
+        }
+
+        .item-spot {
+            background: #ffdd59;
+            box-shadow: 0 0 10px #ffdd59;
+        }
+
+        .marker-tooltip {
+            display: none;
+            position: absolute;
+            bottom: 28px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #000;
+            padding: 0.4rem 0.7rem;
+            border-radius: 5px;
+            font-size: 0.8rem;
+            z-index: 10;
+        }
+
+        .marker:hover .marker-tooltip {
+            display: block;
+        }
+
+        .map-details ul {
+            list-style: none;
+            color: #dcdcdc;
+            font-size: 0.95rem;
+        }
+
+        .map-details li {
+            margin: 0.6rem 0;
+            display: flex;
+            align-items: center;
+        }
+
+        .map-details li::before {
+            content: "•";
+            color: #00d8ff;
+            margin-right: 0.5rem;
+            font-size: 1.3rem;
+        }
+
+        /* Sobreviventes */
+        .survivors-section {
+            width: 100%;
+            max-width: 500px;
+            background: #1a1a2e;
+            border-radius: 15px;
+            padding: 1.2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 0 20px rgba(0, 216, 255, 0.3);
+        }
+
+        .survivors-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .survivor-card {
+            background: #2a2a4a;
+            border-radius: 10px;
+            padding: 1rem;
+            text-align: center;
+        }
+
+        .survivor-img {
+            width: 80px;
+            height: 80px;
+            background: center/cover no-repeat;
+            border-radius: 50%;
+            border: 2px solid #00d8ff;
+            margin: 0 auto 0.5rem;
+        }
+
+        #survivor1 { background-image: url('https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?ixlib=rb-4.0.3&auto=format&fit=crop&w=80&q=80'); }
+        #survivor2 { background-image: url('https://images.unsplash.com/photo-1534531173927-aeb928d52f49?ixlib=rb-4.0.3&auto=format&fit=crop&w=80&q=80'); }
+        #survivor3 { background-image: url('https://images.unsplash.com/photo-1544005313-94ddf0286df2?ixlib=rb-4.0.3&auto=format&fit=crop&w=80&q=80'); }
+        #survivor4 { background-image: url('https://images.unsplash.com/photo-1554151228-14d9def656e4?ixlib=rb-4.0.3&auto=format&fit=crop&w=80&q=80'); }
+
+        .survivor-name {
+            color: #00d8ff;
+            font-size: 1.1rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .survivor-skill {
+            color: #ffdd59;
+            font-size: 0.9rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .survivor-desc {
+            color: #dcdcdc;
+            font-size: 0.8rem;
+            text-align: left;
+        }
+
+        /* Assassino: O Enfermeiro */
+        .killer-section {
+            width: 100%;
+            max-width: 500px;
+            background: #1a1a2e;
+            border-radius: 15px;
+            padding: 1.2rem;
+            box-shadow: 0 0 20px rgba(0, 216, 255, 0.3);
+        }
+
+        .killer-container {
+            display: flex;
+            gap: 1.2rem;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .killer-img {
+            width: 130px;
+            height: 130px;
+            background: url('https://images.unsplash.com/photo-1597223557635-a09e181b4a0b?ixlib=rb-4.0.3&auto=format&fit=crop&w=130&q=80') center/cover no-repeat;
+            border-radius: 50%;
+            border: 3px solid #00d8ff;
+        }
+
+        .killer-info h3 {
+            color: #ff4d4d;
+            font-size: 1.3rem;
+        }
+
+        .killer-info p {
+            color: #dcdcdc;
+            font-size: 0.9rem;
+            margin-top: 0.4rem;
+        }
+
+        .killer-abilities h4 {
+            color: #ffdd59;
+            font-size: 1.1rem;
+            margin-bottom: 0.6rem;
+        }
+
+        .killer-abilities ul {
+            list-style: none;
+            color: #dcdcdc;
+            font-size: 0.95rem;
+        }
+
+        .killer-abilities li {
+            margin: 0.6rem 0;
+            padding-left: 0.8rem;
+            border-left: 3px solid #00d8ff;
+        }
+
+        /* Botão interativo */
+        .play-btn {
+            margin-top: 1rem;
+            padding: 1.2rem 2.5rem;
+            background: #00d8ff;
+            color: #0f0f1a;
+            border: none;
+            border-radius: 30px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            box-shadow: 0 0 15px #00d8ff;
+            transition: transform 0.2s;
+        }
+
+        .play-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Tela de simulação */
+        #game-screen {
+            display: none;
+            width: 100%;
+            max-width: 500px;
+            height: 320px;
+            background: url('https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-4.0.3&auto=format&fit=crop&w=450&q=80') center/cover no-repeat;
+            border-radius: 15px;
+            margin-top: 1.5rem;
+            position: relative;
+        }
+
+        .controls {
+            position: absolute;
+            bottom: 1.2rem;
+            width: 100%;
+            display: flex;
+            justify-content: space-around;
+            padding: 0 1rem;
+        }
+
+        .control-btn {
+            width: 65px;
+            height: 65px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(0, 216, 255, 0.8);
+            color: #0f0f1a;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+
+        .skill-btn {
+            background: rgba(255, 221, 89, 0.8);
+        }
+
+        #status-text {
+            position: absolute;
+            top: 1.2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.8);
+            padding: 0.6rem 1.2rem;
+            border-radius: 10px;
+            font-size: 1rem;
+            z-index: 10;
+        }
+    </style>
+</head>
+<body>
+    <!-- Cabeçalho -->
+    <div class="header">
+        <h1>HIDE & SHIFT: NOVA HORDA</h1>
+        <p>Novos sobreviventes, novo assassino e mapa exclusivo — só para celular!</p>
+    </div>
+
+    <!-- Seção Mapa: Fábrica Abandonada -->
+    <div class="map-section">
+        <h2 class="section-title">MAPA: FÁBRICA ABANDONADA</h2>
+        <div class="map-img">
+            <div class="map-markers">
+                <div class="marker generator" style="top: 25%; left: 30%;">
+                    1
+                    <div class="marker-tooltip">Gerador 1<br>(Setor de Empacotamento)</div>
+                </div>
+                <div class="marker generator" style="top: 55%; left: 20%;">
+                    2
+                    <div class="marker-tooltip">Gerador 2<br>(Sala de Máquinas)</div>
+                </div>
+                <div class="marker generator" style="top: 40%; left: 75%;">
+                    3
+                    <div class="marker-tooltip">Gerador 3<br>(Armazém de Peças)</div>
+                </div>
+                <div class="marker generator" style="top: 70%; left: 60%;">
+                    4
+                    <div class="marker-tooltip">Gerador 4<br>(Setor de Energia)</div>
+                </div>
+                <div class="marker exit" style="top: 80%; left: 35%;">
+                    S
+                    <div class="marker-tooltip">Porta de Saída<br>(Rampa de Carga)</div>
+                </div>
+                <div class="marker item-spot" style="top: 35%; left: 50%;">
+                    I
+                    <div class="marker-tooltip">Item Raro<br>(Caixa de Ferramentas)</div>
+                </div>
+            </div>
+        </div>
+        <div class="map-details">
+            <ul>
+                <li>Área: 1200m² — 1 andar + área externa</li>
+                <li>Objetos para transformação: Caixas, rolamentos, extintores, luminárias, esteiras</li>
+                <li>Localizações perigosas: Túnel de Ventilação, Pátio Fechado</li>
+                <li>Dicas: Use as esteiras para se mover discreto e as caixas para se camuflar melhor</li>
+                <li>Nova regra: Precisa consertar 3 de 4 geradores para abrir a saída</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Seção Sobreviventes -->
+    <div class="survivors-section">
+        <h2 class="section-title">SOBREVIVENTES ÚNICOS</h2>
+        <div class="survivors-grid">
+            <div class="survivor-card">
+                <div class="survivor-img" id="survivor1"></div>
+                <div class="survivor-name">LÚCIA</div>
+                <div class="survivor-skill">HABILIDADE: VELOCIDADE ÁGIL</div>
+                <div class="survivor-desc">Engenheira — corre 20% mais rápido ao consertar geradores e pode se transformar em objetos pequenos por mais tempo.</div>
+            </div>
+            <div class="survivor-card">
+                <div class="survivor-img" id="survivor2"></div>
+                <div class="survivor-name">MARCOS</div>
+                <div class="survivor-skill">HABILIDADE: CAMUFLAGEM TOTAL</div>
+                <div class="survivor-desc">Fotógrafo — ao se transformar, fica invisível por 3s. Ideal para se posicionar em locais expostos.</div>
+            </div>
+            <div class="survivor-card">
+                <div class="survivor-img" id="survivor3"></div>
+                <div class="survivor-name">ANA</div>
+                <div class="survivor-skill">HABILIDADE: SINALIZADOR</div>
+                <div class="survivor-desc">Bióloga — pode marcar geradores para mostrar a localização do assassino aos amigos por 8s.</div>
+            </div>
+            <div class="
